@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Buddy AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">✦</span><span>Study Buddy</span></div>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav-link active" data-view="dashboard">▦ <span>Dashboard</span></button>
+    <button class="nav-link" data-view="chat">◉ <span>AI Chat</span></button>
+    <button class="nav-link" data-view="quiz">▤ <span>Quiz Generator</span></button>
+    <button class="nav-link" data-view="summarize">≡ <span>Summarize</span></button>
+    <button class="nav-link" data-view="search">⌕ <span>Search</span></button>
+    <button class="nav-link" data-view="notes">▧ <span>My Notes</span></button>
+    <div class="sidebar-bottom"><div class="avatar">SB</div><div><b>Student</b><small>Learning account</small></div></div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar"><div><span class="eyebrow">YOUR PERSONAL LEARNING SPACE</span><h1 id="page-title">Dashboard</h1></div><div class="top-pill">● AI assistant ready</div></header>
+
+    <section class="view active" id="dashboard-view">
+      <div class="welcome"><div><span class="eyebrow light">WELCOME BACK</span><h2>Learn something new today.</h2><p>Your AI-powered study partner is ready to help you understand, practise and revise.</p></div><div class="welcome-art">📚<span>✦</span></div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><span>Study questions</span><strong>{{ sessions }}</strong><small>Questions asked</small></div>
+        <div class="stat-card"><span>Quizzes completed</span><strong>{{ quizzes }}</strong><small>Keep practising</small></div>
+        <div class="stat-card"><span>Learning tools</span><strong>5</strong><small>Ready to use</small></div>
+      </div>
+      <div class="section-heading"><div><h3>Study tools</h3><p>Choose what you want to work on.</p></div></div>
+      <div class="tools-grid">
+        <button class="tool-card blue" data-open="chat"><span class="tool-icon">◉</span><h3>AI Chat</h3><p>Ask programming doubts and understand difficult topics.</p><b>Start chatting →</b></button>
+        <button class="tool-card purple" data-open="quiz"><span class="tool-icon">▤</span><h3>Quiz Generator</h3><p>Create multiple-choice questions from any topic.</p><b>Generate quiz →</b></button>
+        <button class="tool-card orange" data-open="summarize"><span class="tool-icon">≡</span><h3>Summarizer</h3><p>Turn lengthy lessons into clear revision notes.</p><b>Summarize →</b></button>
+        <button class="tool-card green" data-open="search"><span class="tool-icon">⌕</span><h3>Study Search</h3><p>Find earlier questions and answers in your chat history.</p><b>Search history →</b></button>
+      </div>
+      <div class="section-heading"><div><h3>Recent quiz activity</h3><p>Your latest practice results.</p></div></div>
+      <div class="recent-list">
+        {% for item in recent %}
+          <div class="recent-item"><span class="recent-icon">✦</span><div><b>{{ item.topic }}</b><small>{{ item.created_at }}</small></div><strong>{{ item.score }}/{{ item.total }}</strong></div>
+        {% else %}
+          <div class="empty-state">No quiz attempts yet. Generate your first quiz to see activity here.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="view" id="chat-view">
+      <div class="section-heading"><div><h2>AI Study Chat</h2><p>Ask a doubt. Study Buddy will explain it step by step.</p></div></div>
+      <div class="settings-row">
+        <label>Subject<select id="subject"><option>General</option><option>Python</option><option>Computer Science</option><option>Mathematics</option><option>Science</option><option>English</option></select></label>
+        <label>Level<select id="level"><option>Beginner</option><option>School</option><option>College</option></select></label>
+        <label>Language<select id="language"><option>Simple English</option><option>Tamil</option><option>Tanglish</option></select></label>
+      </div>
+      <div class="chat-box" id="chat-box"><div class="chat-message bot"><b>Study Buddy AI</b><p>Hi! 👋 Ask me any study question. I can explain topics, help with Python doubts and give examples.</p></div></div>
+      <form id="chat-form" class="composer"><input id="chat-input" placeholder="Type your study question..." autocomplete="off" required><button class="primary-btn">Send ↑</button></form>
+    </section>
+
+    <section class="view" id="quiz-view">
+      <div class="section-heading"><div><h2>Quiz Generator</h2><p>Test your understanding with five AI-generated questions.</p></div></div>
+      <div class="panel"><label>Enter a topic<input id="quiz-topic" placeholder="e.g. Python variables, OSI model, photosynthesis"></label><button class="primary-btn" id="make-quiz">Generate quiz</button></div>
+      <div id="quiz-area"></div>
+    </section>
+
+    <section class="view" id="summarize-view">
+      <div class="section-heading"><div><h2>Lesson Summarizer</h2><p>Paste your lesson or notes and get a revision-friendly summary.</p></div></div>
+      <div class="panel"><label>Paste your study content<textarea id="summary-input" rows="9" placeholder="Paste your lesson content here..."></textarea></label><button class="primary-btn" id="make-summary">Create summary</button></div>
+      <div id="summary-result" class="result-panel hidden"></div>
+    </section>
+
+    <section class="view" id="search-view">
+      <div class="section-heading"><div><h2>Search study history</h2><p>Find previous questions and AI answers saved in this app.</p></div></div>
+      <div class="search-line"><input id="search-input" placeholder="Search your study history..."><button class="primary-btn" id="search-button">Search</button></div>
+      <div id="search-results" class="recent-list"></div>
+    </section>
+
+    <section class="view" id="notes-view">
+      <div class="section-heading"><div><h2>My Study Notes</h2><p>Save important points for later revision.</p></div></div>
+      <div class="panel"><label>Note title<input id="note-title" placeholder="e.g. Python basics"></label><label>Note content<textarea id="note-content" rows="5" placeholder="Write your important points..."></textarea></label><button class="primary-btn" id="save-note">Save note</button></div>
+      <div id="notes-list" class="notes-grid"></div>
+    </section>
+    <footer>Study Buddy AI · Built with Flask, Python, SQLite and Google Gemini</footer>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
